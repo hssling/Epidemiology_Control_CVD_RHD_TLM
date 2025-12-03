@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CVD and RHD Interactive Quiz</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 40px; background-color: #f4f4f4; }
+        .container { max-width: 800px; margin: auto; background: white; padding: 20px; border-radius: 8px; box-shadow: 0 0 10px rgba(0,0,0,0.1); }
+        h1 { color: #2c3e50; text-align: center; }
+        .quiz-section { margin-bottom: 30px; }
+        .question { font-weight: bold; margin-bottom: 10px; }
+        .options { margin: 10px 0; }
+        .option { display: block; margin: 5px 0; padding: 10px; background: #ecf0f1; border-radius: 4px; cursor: pointer; }
+        .option:hover { background: #bdc3c7; }
+        .option.correct { background: #27ae60; color: white; }
+        .option.incorrect { background: #e74c3c; color: white; }
+        .result { margin-top: 20px; padding: 10px; border-radius: 4px; }
+        .correct-result { background: #d4edda; color: #155724; }
+        .incorrect-result { background: #f8d7da; color: #721c24; }
+        .progress { text-align: center; margin: 20px 0; }
+        .hidden { display: none; }
+        button { background: #3498db; color: white; border: none; padding: 10px 20px; border-radius: 4px; cursor: pointer; margin: 10px; }
+        button:hover { background: #2980b9; }
+        .summary { background: #ecf0f1; padding: 20px; border-radius: 8px; margin-top: 20px; }
+        .flashcard { background: #3498db; color: white; padding: 20px; border-radius: 8px; text-align: center; margin: 20px; cursor: pointer; }
+        .flashcard:hover { background: #2980b9; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>CVD and RHD Epidemiology Interactive Quiz</h1>
+
+        <nav>
+            <button onclick="showQuiz()">Quiz Mode</button>
+            <button onclick="showFlashcards()">Flashcards</button>
+        </nav>
+
+        <div id="quiz" class="quiz-section">
+            <div class="progress">Question <span id="current-question">1</span> of <span id="total-questions">10</span></div>
+
+            <div id="question-container">
+                <div class="question" id="question-text">Loading...</div>
+                <div class="options" id="options-container"></div>
+                <div id="result" class="result hidden"></div>
+                <button id="next-btn" onclick="nextQuestion()" class="hidden">Next Question</button>
+            </div>
+
+            <div id="summary" class="summary hidden">
+                <h2>Quiz Complete!</h2>
+                <p>Score: <span id="score">0</span>/<span id="total">10</span></p>
+                <p>Percentage: <span id="percentage">0</span>%</p>
+                <button onclick="restartQuiz()">Restart Quiz</button>
+            </div>
+        </div>
+
+        <div id="flashcards" class="quiz-section hidden">
+            <h2>CVD/RHD Flashcards</h2>
+            <div class="flashcard" onclick="flipCard(this)">
+                <div class="front">What is the leading cause of global mortality?</div>
+                <div class="back">Cardiovascular diseases (CVD) - 19.8 million deaths/year</div>
+            </div>
+            <div class="flashcard" onclick="flipCard(this)">
+                <div class="front">How many CVD deaths in India annually?</div>
+                <div class="back">2.8 million deaths (ICMR 2022)</div>
+            </div>
+            <div class="flashcard" onclick="flipCard(this)">
+                <div class="front">Most common modifiable CVD risk factor?</div>
+                <div class="back">Hypertension (affects 1.4 billion globally)</div>
+            </div>
+            <div class="flashcard" onclick="flipCard(this)">
+                <div class="front">What triples CVD risk?</div>
+                <div class="back">Diabetes mellitus (74 million in India)</div>
+            </div>
+            <div class="flashcard" onclick="flipCard(this)">
+                <div class="front">RHD affects how many worldwide?</div>
+                <div class="back">55 million people ( preventable! )</div>
+            </div>
+            <div class="flashcard" onclick="flipCard(this)">
+                <div class="front">Primary prevention for RHD?</div>
+                <div class="back">Penicillin for all strep throat infections</div>
+            </div>
+            <div class="flashcard" onclick="flipCard(this)">
+                <div class="front">WHO HEARTS components?</div>
+                <div class="back">Healthy diet, Evidence drugs, Anti-tobacco, Risk management, Team care, Systems</div>
+            </div>
+            <div class="flashcard" onclick="flipCard(this)">
+                <div class="front">India's NCDCS program?</div>
+                <div class="back">NPCDCS: Screens/ treats hypertension, diabetes in districts</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const quizData = [
+            {
+                question: "What is the global CVD mortality rate?",
+                options: ["18 million", "15 million", "19.8 million", "22 million"],
+                correct: 2,
+                explanation: "19.8 million deaths annually (WHO 2025), representing 32% of all deaths."
+            },
+            {
+                question: "Which risk factor doubles CVD risk?",
+                options: ["Hypertension", "Smoking", "Diabetes", "Obesity"],
+                correct: 1,
+                explanation: "Smoking doubles CVD risk and contributes to 10% of CVD deaths."
+            },
+            {
+                question: "India's CVD deaths per year?",
+                options: ["1 million", "2.3 million", "2.8 million", "4 million"],
+                correct: 2,
+                explanation: "2.8 million annual deaths (ICMR 2022), leading cause of mortality."
+            },
+            {
+                question: "RHD is most common in?",
+                options: ["Adults >65", "Children 5-15", "Women", "Elderly"],
+                correct: 1,
+                explanation: "RHD peaks in children 5-15 years, most acquired heart disease in this age."
+            },
+            {
+                question: "Primary prevention for RHD?",
+                options: ["Monthly injections", "Antihypertensives", "Penicillin for strep throat", "Valve surgery"],
+                correct: 2,
+                explanation: "Treat all strep infections with antibiotics to prevent ARF/RHD."
+            },
+            {
+                question: "Which triples CVD risk?",
+                options: ["Physical inactivity", "Diabetes mellitus", "Air pollution", "Alcohol"],
+                correct: 1,
+                explanation: "Diabetes triples CVD risk due to insulin resistance and inflammation."
+            },
+            {
+                question: "CVD mortality in India affects",
+                options: ["Men only", "Women only", "Both equally", "Mostly rural"],
+                correct: 2,
+                explanation: "CVD affects both genders but men more, though women catch up post-menopause."
+            },
+            {
+                question: "Prevention level: Lifestyle advise to population",
+                options: ["Primary", "Primordial", "Secondary", "Tertiary"],
+                correct: 1,
+                explanation: "Primordial prevention: Create environments for healthy choices (tobacco tax, salt reduction)."
+            },
+            {
+                question: "HEARTS package: Evidence",
+                options: ["Diet only", "Drugs only", "Evidence-based treatment", "Exercise only"],
+                correct: 2,
+                explanation: "E: Evidence-based drug treatment for hypertension/diabetes."
+            },
+            {
+                question: "RHD natural history ends with?",
+                options: ["Cure", "Heart failure", "Vaccines", "No symptoms"],
+                correct: 1,
+                explanation: "If untreated, progresses to refractory heart failure and death."
+            }
+        ];
+
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let selectedAnswer = null;
+
+        function showQuiz() {
+            document.getElementById('quiz').classList.remove('hidden');
+            document.getElementById('flashcards').classList.add('hidden');
+            restartQuiz();
+        }
+
+        function showFlashcards() {
+            document.getElementById('flashcards').classList.remove('hidden');
+            document.getElementById('quiz').classList.add('hidden');
+        }
+
+        function loadQuestion() {
+            const questionData = quizData[currentQuestionIndex];
+            document.getElementById('question-text').innerText = questionData.question;
+            document.getElementById('current-question').innerText = currentQuestionIndex + 1;
+
+            const optionsContainer = document.getElementById('options-container');
+            optionsContainer.innerHTML = '';
+
+            questionData.options.forEach((option, index) => {
+                const optionElement = document.createElement('div');
+                optionElement.className = 'option';
+                optionElement.innerText = option;
+                optionElement.onclick = () => selectAnswer(index);
+                optionsContainer.appendChild(optionElement);
+            });
+
+            document.getElementById('result').classList.add('hidden');
+            document.getElementById('next-btn').classList.add('hidden');
+        }
+
+        function selectAnswer(index) {
+            selectedAnswer = index;
+            const options = document.querySelectorAll('.option');
+
+            options.forEach((option, i) => {
+                if (i === quizData[currentQuestionIndex].correct) {
+                    option.classList.add('correct');
+                } else if (i === selectedAnswer) {
+                    option.classList.add('incorrect');
+                }
+            });
+
+            // Show result
+            const resultElement = document.getElementById('result');
+            if (selectedAnswer === quizData[currentQuestionIndex].correct) {
+                resultElement.className = 'result correct-result';
+                resultElement.innerText = 'Correct! ' + quizData[currentQuestionIndex].explanation;
+                score++;
+            } else {
+                resultElement.className = 'result incorrect-result';
+                resultElement.innerText = 'Incorrect. ' + quizData[currentQuestionIndex].explanation;
+            }
+            resultElement.classList.remove('hidden');
+            document.getElementById('next-btn').classList.remove('hidden');
+        }
+
+        function nextQuestion() {
+            currentQuestionIndex++;
+            if (currentQuestionIndex < quizData.length) {
+                loadQuestion();
+            } else {
+                showSummary();
+            }
+        }
+
+        function showSummary() {
+            document.getElementById('question-container').classList.add('hidden');
+            document.getElementById('summary').classList.remove('hidden');
+
+            document.getElementById('score').innerText = score;
+            document.getElementById('percentage').innerText = Math.round((score / quizData.length) * 100);
+        }
+
+        function restartQuiz() {
+            currentQuestionIndex = 0;
+            score = 0;
+            selectedAnswer = null;
+            document.getElementById('summary').classList.add('hidden');
+            document.getElementById('question-container').classList.remove('hidden');
+            loadQuestion();
+        }
+
+        function flipCard(cardElement) {
+            cardElement.style.transform = cardElement.style.transform === 'rotateY(180deg)' ? '' : 'rotateY(180deg)';
+        }
+
+        // Initialize
+        loadQuestion();
+    </script>
+</body>
+</html>
